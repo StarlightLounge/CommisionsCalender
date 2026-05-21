@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commission OS | Professional Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050508;
+            --bg-base: #0b0b0f;
+            --bg-surface: #12121a;
+            --bg-element: #181924;
+            --purple-main: #9d4edd;
+            --purple-bright: #c77dff;
+            --text-main: #f3f4f6;
+            --text-dim: #9ca3af;
+            --border: #242536;
+            
+            --low: #10b981;
+            --standard: #3b82f6;
+            --high: #f59e0b;
+            --urgent: #ef4444;
+            --accent-glow: rgba(157, 78, 221, 0.2);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-deep); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: 280px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border);
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 50;
+        }
+
+        .logo-wrap { margin-bottom: 30px; }
+        .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, #fff, var(--purple-main)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-sub { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; }
+
+        .nav-item {
+            padding: 14px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover { background: var(--bg-element); color: #fff; transform: translateX(5px); }
+        .nav-item.active { background: var(--purple-main); color: #fff; box-shadow: 0 8px 20px var(--accent-glow); }
+        .nav-item svg { width: 20px; height: 20px; opacity: 0.7; }
+        .nav-item.active svg { opacity: 1; }
+
+        /* --- MAIN CONTENT --- */
+        main { flex: 1; padding: 50px; overflow-y: auto; display: flex; flex-direction: column; gap: 40px; position: relative; }
+
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: flex; flex-direction: column; gap: 30px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        header { display: flex; justify-content: space-between; align-items: flex-end; }
+        .header-title h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
+        .header-title p { color: var(--text-dim); margin-top: 5px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; width: 100%; }
+        .stat-card { background: var(--bg-surface); padding: 20px; border-radius: 16px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+        .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--purple-main); opacity: 0.3; }
+        .stat-val { font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 5px; }
+        .stat-label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+
+        /* --- SEARCH & FILTERS --- */
+        .controls { display: flex; gap: 15px; align-items: center; }
+        .search-input { background: var(--bg-surface); border: 1px solid var(--border); padding: 12px 20px; border-radius: 12px; color: #fff; outline: none; width: 300px; transition: 0.3s; }
+        .search-input:focus { border-color: var(--purple-main); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+        /* --- CALENDAR --- */
+        .calendar-card { background: var(--bg-surface); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--bg-element); }
+        .cal-day-label { padding: 18px; text-align: center; font-size: 0.75rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--border); }
+        
+        .day { background: var(--bg-surface); min-height: 150px; padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: 0.2s; }
+        .day:hover { background: #161622; }
+        .day.today { background: #181924; }
+        .day-num { font-size: 0.9rem; font-weight: 700; color: var(--text-dim); }
+        .day.today .day-num { color: var(--purple-bright); }
+
+        /* --- LIST VIEW --- */
+        .table-wrap { background: var(--bg-surface); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: var(--bg-element); padding: 18px; font-size: 0.75rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; }
+        td { padding: 18px; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--text-main); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--bg-element); }
+
+        .badge { padding: 5px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: inline-block; }
+        .badge.status-pending { background: rgba(245, 158, 11, 0.1); color: var(--high); }
+        .badge.status-completed { background: rgba(16, 185, 129, 0.1); color: var(--low); }
+        .badge.priority-urgent { color: var(--urgent); }
+
+        /* --- MODAL --- */
+        #modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); display: none; z-index: 1000; backdrop-filter: blur(5px); }
+        #modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 500px; background: var(--bg-surface); border-radius: 24px; border: 1px solid var(--border);
+            padding: 40px; display: none; flex-direction: column; gap: 25px; z-index: 1001; box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+        #modal.open, #modal-overlay.open { display: flex; }
+
+        .mod-title-wrap { display: flex; justify-content: space-between; align-items: center; }
+        .mod-close { cursor: pointer; color: var(--text-dim); font-size: 1.2rem; }
+        .mod-group { display: flex; flex-direction: column; gap: 10px; }
+        .mod-label { font-size: 0.7rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+        .mod-input, .mod-select, .mod-textarea { background: var(--bg-element); border: 1px solid var(--border); padding: 14px; border-radius: 12px; color: #fff; font-size: 0.95rem; outline: none; }
+        .mod-input:focus { border-color: var(--purple-main); }
+        
+        .mod-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .btn { padding: 16px; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; transition: 0.3s; font-size: 0.9rem; }
+        .btn-primary { background: var(--purple-main); color: #fff; }
+        .btn-primary:hover { background: var(--purple-bright); transform: translateY(-2px); }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--urgent); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .btn-danger:hover { background: var(--urgent); color: #fff; }
+
+        /* --- TOAST --- */
+        #toast { position: fixed; bottom: 40px; right: 40px; padding: 16px 24px; border-radius: 12px; background: #fff; color: #000; font-weight: 700; transform: translateY(150%); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        #toast.show { transform: translateY(0); }
+
+        /* --- ITEM --- */
+        .item { padding: 10px; border-radius: 10px; font-size: 0.75rem; background: var(--bg-element); border-left: 4px solid var(--purple-main); cursor: pointer; transition: 0.2s; }
+        .item:hover { transform: scale(1.02); }
+        .item.urgent { border-left-color: var(--urgent); }
+        .item.high { border-left-color: var(--high); }
+        .item.standard { border-left-color: var(--standard); }
+        .item-client { font-weight: 800; color: #fff; }
+        .prog-track { height: 4px; background: var(--border); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+        .prog-bar { height: 100%; background: var(--purple-main); }
+    </style>
+</head>
+<body>
+
+<aside>
+    <div class="logo-wrap">
+        <div class="logo">COMMISSION OS</div>
+        <div class="logo-sub">Suite Professional</div>
+    </div>
+    
+    <div class="nav-item active" onclick="switchView('calendar', this)">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M19,4H18V2H16V4H8V2H6V4H5C3.89,4 3,4.9 3,6V20C3,21.1 3.89,22 5,22H19C20.1,22 21,21.1 21,20V6C21,4.9 20.1,4 19,4M19,20H5V10H19V20M19,8H5V6H19V8Z"/></svg>
+        Calendar View
+    </div>
+    <div class="nav-item" onclick="switchView('list', this)">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M7,5H21V7H7V5M7,13H21V15H7V13M7,19H21V21H7V19M2,4.5C2,3.67 2.67,3 3.5,3C4.33,3 5,3.67 5,4.5C5,5.33 4.33,6 3.5,6C2.67,6 2,5.33 2,4.5M2,12.5C2,11.67 2.67,11 3.5,11C4.33,11 5,11.67 5,12.5C5,13.33 4.33,14 3.5,14C2.67,14 2,13.33 2,12.5M2,20.5C2,19.67 2.67,19 3.5,19C4.33,19 5,19.67 5,20.5C5,21.33 4.33,22 3.5,22C2.67,22 2,21.33 2,20.5Z"/></svg>
+        List View
+    </div>
+    <div class="nav-item" onclick="switchView('analytics', this)">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M16,11.78L20.24,4.45L21.97,5.45L16.74,14.5L10.23,10.75L5.46,19H22V21H2V3H4V17.54L9.5,8L16,11.78Z"/></svg>
+        Analytics
+    </div>
+    <div class="nav-item" onclick="switchView('settings', this)">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.35 19.43,11.03L21.54,9.37C21.73,9.22 21.78,8.97 21.68,8.76L19.68,5.3C19.58,5.09 19.33,5 19.11,5.1L16.63,6.09C16.12,5.7 15.57,5.38 15,5.16L14.62,2.5C14.59,2.27 14.39,2.1 14.16,2.1H10.16C9.93,2.1 9.74,2.27 9.71,2.5L9.33,5.16C8.75,5.38 8.21,5.7 7.7,6.09L5.22,5.1C5,5 4.75,5.09 4.65,5.3L2.65,8.76C2.55,8.97 2.6,9.22 2.79,9.37L4.9,11.03C4.86,11.35 4.83,11.67 4.83,12C4.83,12.33 4.86,12.65 4.9,12.97L2.79,14.63C2.6,14.78 2.55,15.03 2.65,15.24L4.65,18.7C4.75,18.91 5,19 5.22,18.9L7.7,17.91C8.21,18.3 8.75,18.62 9.33,18.84L9.71,21.5C9.74,21.73 9.93,21.9 10.16,21.9H14.16C14.39,21.9 14.59,21.73 14.62,21.5L15,18.84C15.57,18.62 16.12,18.3 16.63,17.91L19.11,18.9C19.33,19 19.58,18.91 19.68,18.7L21.68,15.24C21.78,15.03 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>
+        Settings
+    </div>
+</aside>
+
+<main>
+    <!-- CALENDAR VIEW -->
+    <section id="view-calendar" class="view-section active">
+        <header>
+            <div class="header-title">
+                <h1 id="month-name">Calendar</h1>
+                <p>Track your deadlines and visual pipeline.</p>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-input" placeholder="Search client or details..." oninput="setSearch(this.value)">
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val" id="stat-pending">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="stat-active">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="stat-revenue">$0</div>
+                <div class="stat-label">Proj. Revenue</div>
+            </div>
+        </div>
+
+        <div class="calendar-card">
+            <div class="cal-head">
+                <div class="cal-day-label">Sun</div><div class="cal-day-label">Mon</div><div class="cal-day-label">Tue</div><div class="cal-day-label">Wed</div><div class="cal-day-label">Thu</div><div class="cal-day-label">Fri</div><div class="cal-day-label">Sat</div>
+            </div>
+            <div class="cal-grid" id="calendar-grid"></div>
+        </div>
+    </section>
+
+    <!-- LIST VIEW -->
+    <section id="view-list" class="view-section">
+        <header>
+            <div class="header-title">
+                <h1>Commission List</h1>
+                <p>Complete data overview and bulk management.</p>
+            </div>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Client</th><th>Category</th><th>Deadline</th><th>Status</th><th>Price</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="list-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="view-analytics" class="view-section">
+        <header><div class="header-title"><h1>Business Analytics</h1><p>Performance tracking and growth metrics.</p></div></header>
+        <div class="stats-grid" id="analytics-grid">
+            <!-- Dynamic stats -->
+        </div>
+        <div class="stat-card" style="height: 300px; display: flex; align-items: center; justify-content: center;">
+            <p style="color: var(--text-dim)">Visual Charts Coming in v2.0</p>
+        </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view-section">
+        <header><div class="header-title"><h1>Settings</h1><p>Configure your bot and environment.</p></div></header>
+        <div class="calendar-card" style="padding: 40px; display: flex; flex-direction: column; gap: 20px;">
+            <div class="mod-group">
+                <div class="mod-label">API Status</div>
+                <div style="color: var(--low); font-weight: 700;">● ONLINE (Port 5000)</div>
+            </div>
+            <div class="mod-group">
+                <div class="mod-label">Database Path</div>
+                <div style="font-family: monospace; color: var(--text-dim);">C:\Users\IILun\OneDrive\Desktop\calender\commissions.json</div>
+            </div>
+            <button class="btn btn-primary" style="width: 200px;" onclick="showToast('Settings saved!')">Save Config</button>
+        </div>
+    </section>
+</main>
+
+<!-- MODAL SYSTEM -->
+<div id="modal-overlay" onclick="closeModal()"></div>
+<div id="modal">
+    <div class="mod-title-wrap">
+        <h2 class="mod-title" id="m-client">Edit Commission</h2>
+        <div class="mod-close" onclick="closeModal()">✕</div>
+    </div>
+
+    <div class="mod-group">
+        <div class="mod-label">Status</div>
+        <select class="mod-select" id="m-status">
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Denied">Denied</option>
+        </select>
+    </div>
+
+    <div class="mod-actions">
+        <div class="mod-group">
+            <div class="mod-label">Progress %</div>
+            <input type="number" class="mod-input" id="m-progress" min="0" max="100">
+        </div>
+        <div class="mod-group">
+            <div class="mod-label">Price ($)</div>
+            <input type="text" class="mod-input" id="m-price">
+        </div>
+    </div>
+
+    <div class="mod-group">
+        <div class="mod-label">Staff Internal Notes</div>
+        <textarea class="mod-textarea" id="m-notes" rows="4" placeholder="Private details only staff see..."></textarea>
+    </div>
+
+    <input type="hidden" id="m-id">
+    
+    <div class="mod-actions">
+        <button class="btn btn-danger" onclick="deleteCommission()">Delete Commission</button>
+        <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+</div>
+
+<div id="toast">Notification Message</div>
+
+<script>
+    let rawData = [];
+    let searchTerm = "";
+
+    async function fetchData() {
+        try {
+            const r = await fetch('http://localhost:5000/api/commissions');
+            rawData = await r.json();
+            renderAll();
+        } catch(e) { console.error("API Offline"); }
+    }
+
+    function switchView(viewId, el) {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(`view-${viewId}`).classList.add('active');
+    }
+
+    function setSearch(val) {
+        searchTerm = val.toLowerCase();
+        renderAll();
+    }
+
+    function renderAll() {
+        const filtered = rawData.filter(i => 
+            i.client.toLowerCase().includes(searchTerm) || 
+            i.details.toLowerCase().includes(searchTerm)
+        );
+
+        renderCalendar(filtered);
+        renderList(filtered);
+        renderStats(rawData);
+    }
+
+    function renderStats(data) {
+        document.getElementById('stat-pending').innerText = data.filter(i => i.status === 'Pending').length;
+        document.getElementById('stat-active').innerText = data.filter(i => i.status === 'In Progress').length;
+        const total = data.reduce((a, c) => a + (parseFloat(c.price.replace(/[^0-9.]/g, '')) || 0), 0);
+        document.getElementById('stat-revenue').innerText = `$${total.toLocaleString()}`;
+    }
+
+    function renderCalendar(data) {
+        const grid = document.getElementById('calendar-grid');
+        grid.innerHTML = '';
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById('month-name').innerText = `${monthNames[month]} ${year}`;
+
+        const first = new Date(year, month, 1).getDay();
+        const days = new Date(year, month + 1, 0).getDate();
+
+        for(let i=0; i<first; i++) grid.innerHTML += `<div class="day empty"></div>`;
+
+        for(let d=1; d<=days; d++) {
+            const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            const items = data.filter(i => i.date === ds);
+            let h = `<div class="day ${d === now.getDate() ? 'today' : ''}"><div class="day-num">${d}</div>`;
+            items.forEach(i => {
+                h += `
+                <div class="item ${i.priority.toLowerCase()}" onclick='openModal(${JSON.stringify(i)})'>
+                    <div class="item-client">@${i.client}</div>
+                    <div class="prog-track"><div class="prog-bar" style="width:${i.progress}%"></div></div>
+                </div>`;
+            });
+            h += `</div>`;
+            grid.innerHTML += h;
+        }
+    }
+
+    function renderList(data) {
+        const body = document.getElementById('list-body');
+        body.innerHTML = '';
+        data.forEach(i => {
+            body.innerHTML += `
+                <tr>
+                    <td>#${i.id}</td>
+                    <td><strong>${i.client}</strong></td>
+                    <td>${i.category}</td>
+                    <td>${i.date}</td>
+                    <td><span class="badge status-${i.status.toLowerCase().replace(' ','-')}">${i.status}</span></td>
+                    <td>$${i.price}</td>
+                    <td><button class="btn" style="padding:8px 12px; font-size:0.7rem;" onclick='openModal(${JSON.stringify(i)})'>Manage</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function openModal(item) {
+        document.getElementById('m-id').value = item.id;
+        document.getElementById('m-client').innerText = `@${item.client}`;
+        document.getElementById('m-status').value = item.status;
+        document.getElementById('m-progress').value = item.progress;
+        document.getElementById('m-price').value = item.price;
+        document.getElementById('m-notes').value = item.notes;
+
+        document.getElementById('modal').classList.add('open');
+        document.getElementById('modal-overlay').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.remove('open');
+        document.getElementById('modal-overlay').classList.remove('open');
+    }
+
+    async function saveEdit() {
+        const id = document.getElementById('m-id').value;
+        const up = {
+            status: document.getElementById('m-status').value,
+            progress: parseInt(document.getElementById('m-progress').value),
+            price: document.getElementById('m-price').value,
+            notes: document.getElementById('m-notes').value
+        };
+        const r = await fetch(`http://localhost:5000/api/commissions/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(up)
+        });
+        if(r.ok) { showToast("Updated Successfully"); closeModal(); fetchData(); }
+    }
+
+    async function deleteCommission() {
+        if(!confirm("Are you sure? This cannot be undone.")) return;
+        const id = document.getElementById('m-id').value;
+        const r = await fetch(`http://localhost:5000/api/commissions/${id}`, { method: 'DELETE' });
+        if(r.ok) { showToast("Deleted Commission"); closeModal(); fetchData(); }
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    fetchData();
+    setInterval(fetchData, 10000);
+</script>
+
+</body>
+</html>
